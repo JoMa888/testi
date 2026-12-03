@@ -176,6 +176,7 @@ export default function HomePage() {
 
   const displayedPlayers = view === 'following' ? following : sportPlayers;
   const featuredSports = SPORTS.slice(0, 5);
+  const additionalSports = SPORTS.slice(featuredSports.length);
 
   return (
     <div className="app-shell">
@@ -214,9 +215,9 @@ export default function HomePage() {
 
             <section className="home-sports" aria-labelledby="sports-heading">
               <div className="section-heading"><div><div className="eyebrow">FIND YOUR GAME</div><h2 id="sports-heading">What are you into?</h2></div><span className="section-aside">Explore athletes across the world of sport</span></div>
-              {!showAllSports && <div className="home-sport-grid">{featuredSports.map((sport, index) => <button key={sport.id} className={`home-sport-card home-sport-${sport.id}`} onClick={() => chooseSport(sport.id)} style={{ '--sport-image': `url("${sport.image}")` }}><span className="home-sport-number">0{index + 1}</span><span className="home-sport-bottom"><strong>{sport.name}</strong></span><span className="home-sport-arrow">↗</span></button>)}</div>}
-              <div className="all-sports-row"><button className="all-sports-button" onClick={() => setShowAllSports((value) => !value)} aria-expanded={showAllSports}>{showAllSports ? 'Show featured sports' : 'Explore all sports'} <span>{showAllSports ? '↑' : '→'}</span></button><span>More sports, more stories, more to discover.</span></div>
-              {showAllSports && <div className="additional-sports">{SPORTS.map((sport) => <button key={sport.id} className="additional-sport" onClick={() => chooseSport(sport.id)}><span className={`sport-dot dot-${sport.id}`} /><strong>{sport.name}</strong><span>Explore <b>↗</b></span></button>)}</div>}
+              <div className="home-sport-grid">{featuredSports.map((sport, index) => <button key={sport.id} className={`home-sport-card home-sport-${sport.id}`} onClick={() => chooseSport(sport.id)} style={{ '--sport-image': `url("${sport.image}")` }}><span className="home-sport-number">0{index + 1}</span><span className="home-sport-bottom"><strong>{sport.name}</strong></span><span className="home-sport-arrow">↗</span></button>)}</div>
+              <div className="all-sports-row"><button className="all-sports-button" onClick={() => setShowAllSports((value) => !value)} aria-expanded={showAllSports} aria-controls="additional-sports-list">{showAllSports ? 'Show fewer sports' : 'Explore all sports'} <span aria-hidden="true">{showAllSports ? '↑' : '↓'}</span></button><span>More sports, more stories, more to discover.</span></div>
+              {showAllSports && <div id="additional-sports-list" className="additional-sports">{additionalSports.map((sport) => <button key={sport.id} className="additional-sport" onClick={() => chooseSport(sport.id)}><span className={`sport-dot dot-${sport.id}`} /><strong>{sport.name}</strong><span>Explore <b>↗</b></span></button>)}</div>}
             </section>
 
             <section className="home-about">
