@@ -1,16 +1,38 @@
 # Sidelyn
-Player tracking starter: real player data and photos via TheSportsDB, AI summaries via the Anthropic API.
 
-## Run it
-1. Install Node.js (nodejs.org) and VS Code.
-2. In this folder: `npm install`
-3. Copy `.env.example` to `.env.local` (works as is for search; add an Anthropic key for AI summaries).
-4. `npm run dev` then open http://localhost:3000
+Sidelyn is a multi-sport player discovery and tracking MVP built with **Next.js App Router** and React.
 
-## Put it on GitHub and host it free
-`git init && git add . && git commit -m "start"`, push to your repo, then import it at vercel.com and add the same env vars.
+## Run locally
 
-## Notes
-- TheSportsDB's free key "3" is for testing; get your own key before launch and read its terms for image use.
-- Never put API keys in front-end code. They are only read in `app/api/*`.
-- Next steps: sport and tour pages, news (RSS/API), advanced stats from a provider like API-Sports or Sportmonks, and a database to cache lookups.
+1. Install Node.js (LTS).
+2. In this directory, run `npm install`.
+3. Copy `.env.example` to `.env.local`.
+4. Run `npm run dev` and open http://localhost:3000.
+
+## Current structure
+
+- `app/page.js` — the single Sidelyn application interface.
+- `app/globals.css` — shared responsive design system.
+- `app/api/players` — Wikipedia player biography and image lookup.
+- `app/api/search` — TheSportsDB player detail lookup.
+- `app/api/news` — Google News RSS headlines.
+- `app/api/summary` — optional Anthropic-powered biography summary.
+
+The old, separate Vite/React implementation has been removed. The project now has one application entry point: Next.js.
+
+## Data accuracy and limitations
+
+- Wikipedia is used for player biographies and thumbnail images, not performance statistics.
+- TheSportsDB currently supplies additional player details where available. It is not treated as a verified hockey or golf performance-statistics provider. Its shared key is for development; current terms require a paid subscription for app-store publishing, and artwork rights must be checked image by image.
+- The AI overview is explicitly labelled as biography-based until verified performance data is connected.
+- No performance numbers are fabricated or displayed as real statistics.
+- Following is stored in this browser using `localStorage`; account-based synchronization is not implemented yet.
+- Google News RSS provides external headline links. Sidelyn does not reproduce article text.
+
+## Environment variables
+
+See `.env.example`. API keys are read only by server-side route handlers and must never be exposed in client components.
+
+## Before commercial use
+
+Review each data provider's coverage, request limits, licensing, image rights and commercial-use terms. TheSportsDB's shared key is for development, not a production guarantee. Its current terms distinguish public website use from publishing an app through an app store, and third-party image rights remain separate.

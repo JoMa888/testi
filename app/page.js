@@ -1,117 +1,216 @@
 'use client';
-import { useState, useEffect } from 'react';
 
+import { useEffect, useMemo, useState } from 'react';
+
+// Homepage order is intentionally broad/global discovery order, not user preference.
 const SPORTS = [
-  { id: 'golf', n: 'Golf', c: ['#0a7d4a', '#0b3d2b'], tours: [
-    { n: 'Majors', f: ['Scottie Scheffler', 'Rory McIlroy', 'Jon Rahm', 'Xander Schauffele', 'Brooks Koepka'] },
-    { n: 'PGA Tour', f: ['Collin Morikawa', 'Viktor Hovland', 'Wyndham Clark', 'Tony Finau', 'Justin Thomas'] },
-    { n: 'LIV Golf', f: ['Bryson DeChambeau', 'Dustin Johnson', 'Cameron Smith', 'Joaquín Niemann'] }] },
-  { id: 'basketball', n: 'Basketball', c: ['#d9480f', '#5c1f06'], tours: [
-    { n: 'NBA', f: ['LeBron James', 'Stephen Curry', 'Nikola Jokić', 'Luka Dončić', 'Victor Wembanyama'] },
-    { n: 'WNBA', f: ["A'ja Wilson", 'Caitlin Clark', 'Breanna Stewart'] }] },
-  { id: 'hockey', n: 'Hockey', c: ['#0a60c9', '#06285a'], tours: [
-    { n: 'NHL', f: ['Connor McDavid', 'Auston Matthews', 'Nathan MacKinnon', 'Leon Draisaitl', 'Sidney Crosby'] }] },
-  { id: 'f1', n: 'Formula 1', c: ['#8e0f1a', '#2a0508'], tours: [
-    { n: 'Drivers', f: ['Max Verstappen', 'Lewis Hamilton', 'Charles Leclerc', 'Lando Norris', 'Fernando Alonso'] }] },
-  { id: 'gt3', n: 'GT3', c: ['#4b1d8f', '#1b0a3a'], tours: [
-    { n: 'GT World Challenge', f: ['Raffaele Marciello', 'Maro Engel', 'Kelvin van der Linde', 'Mirko Bortolotti'] }] },
-  { id: 'soccer', n: 'Football', c: ['#0b6b3a', '#04301a'], tours: [
-    { n: 'Premier League', f: ['Erling Haaland', 'Mohamed Salah', 'Bukayo Saka', 'Cole Palmer'] },
-    { n: 'La Liga', f: ['Kylian Mbappé', 'Jude Bellingham', 'Lamine Yamal', 'Vinícius Júnior'] }] },
-  { id: 'tennis', n: 'Tennis', c: ['#6d8a00', '#2a3600'], tours: [
-    { n: 'ATP', f: ['Novak Djokovic', 'Carlos Alcaraz', 'Jannik Sinner', 'Daniil Medvedev'] },
-    { n: 'WTA', f: ['Iga Świątek', 'Aryna Sabalenka', 'Coco Gauff', 'Elena Rybakina'] }] },
-  { id: 'nfl', n: 'American Football', c: ['#5c3d1e', '#24180b'], tours: [
-    { n: 'NFL', f: ['Patrick Mahomes', 'Josh Allen (quarterback)', 'Lamar Jackson', 'Travis Kelce'] }] },
-  { id: 'baseball', n: 'Baseball', c: ['#1d1a73', '#0a0833'], tours: [
-    { n: 'MLB', f: ['Shohei Ohtani', 'Aaron Judge', 'Mookie Betts', 'Juan Soto'] }] },
-  { id: 'mma', n: 'MMA', c: ['#8a0f35', '#2e0414'], tours: [
-    { n: 'UFC', f: ['Jon Jones', 'Islam Makhachev', 'Conor McGregor', 'Alex Pereira'] }] },
+  { id: 'soccer', name: 'Soccer', short: 'The world’s game', image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'Premier League', players: ['Erling Haaland', 'Mohamed Salah', 'Bukayo Saka', 'Cole Palmer'] }, { name: 'La Liga', players: ['Kylian Mbappé', 'Jude Bellingham', 'Lamine Yamal'] }, { name: 'Bundesliga', players: ['Harry Kane', 'Jamal Musiala'] }] },
+  { id: 'basketball', name: 'Basketball', short: 'The game above the rim', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'NBA', players: ['LeBron James', 'Stephen Curry', 'Nikola Jokić', 'Luka Dončić'] }, { name: 'WNBA', players: ["A’ja Wilson", 'Caitlin Clark', 'Breanna Stewart'] }] },
+  { id: 'f1', name: 'Formula 1', short: 'Every second matters', image: 'https://images.unsplash.com/photo-1504707748692-419802cf939d?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'Formula 1', players: ['Max Verstappen', 'Lewis Hamilton', 'Charles Leclerc', 'Lando Norris', 'Oscar Piastri', 'Fernando Alonso'] }] },
+  { id: 'hockey', name: 'Hockey', short: 'Fast, physical, relentless', image: 'https://images.unsplash.com/photo-1580748141549-71748dbe0c1a?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'NHL', players: ['Connor McDavid', 'Auston Matthews', 'Nathan MacKinnon', 'Leon Draisaitl', 'Sidney Crosby'] }, { name: 'Liiga', players: ['Mikko Rantanen', 'Sebastian Aho', 'Aleksander Barkov'] }] },
+  { id: 'golf', name: 'Golf', short: 'Precision under pressure', image: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'PGA Tour', players: ['Scottie Scheffler', 'Rory McIlroy', 'Collin Morikawa', 'Viktor Hovland', 'Ludvig Åberg'] }, { name: 'Majors', players: ['Jon Rahm', 'Xander Schauffele', 'Brooks Koepka'] }, { name: 'LIV Golf', players: ['Bryson DeChambeau', 'Dustin Johnson', 'Cameron Smith'] }] },
+  { id: 'tennis', name: 'Tennis', short: 'One court. One winner.', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'ATP', players: ['Novak Djokovic', 'Carlos Alcaraz', 'Jannik Sinner'] }, { name: 'WTA', players: ['Iga Świątek', 'Aryna Sabalenka', 'Coco Gauff'] }] },
+  { id: 'american-football', name: 'American football', short: 'Strategy meets power', image: 'https://images.unsplash.com/photo-1504016798967-59a258e9386d?auto=format&fit=crop&w=1200&q=85', leagues: [{ name: 'NFL', players: ['Patrick Mahomes', 'Josh Allen', 'Lamar Jackson'] }] },
 ];
-const api = async (u) => { try { const r = await fetch(u); return await r.json(); } catch { return { players: [], error: true }; } };
-const byTitles = (l) => api('/api/players?titles=' + encodeURIComponent(l.join('|')));
-const Pic = ({ p, cls }) => p.image ? <img src={p.image} alt={p.name} loading="lazy" /> : <div className="ph0" style={{ background: 'linear-gradient(135deg,#0071e3,#7d5cff)' }}>{p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>;
 
-export default function App() {
-  const [view, setView] = useState('home');
-  const [sp, setSp] = useState(SPORTS[0]);
-  const [ti, setTi] = useState(0);
-  const [tab, setTab] = useState('Overview');
-  const [feat, setFeat] = useState(null);
-  const [news, setNews] = useState(null);
-  const [covers, setCovers] = useState({});
-  const [q, setQ] = useState('');
-  const [res, setRes] = useState(null);
-  const [fol, setFol] = useState([]);
-  const [sel, setSel] = useState(null);
-  const [ptab, setPtab] = useState('Profile');
-  const [sdb, setSdb] = useState(null);
-  const [ai, setAi] = useState('');
-  const [busy, setBusy] = useState(false);
+const api = async (url, options) => {
+  try {
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error('Request failed');
+    return await response.json();
+  } catch {
+    return { players: [], items: [], error: true };
+  }
+};
 
-  useEffect(() => { try { setFol(JSON.parse(localStorage.getItem('sl-fol') || '[]')); } catch {}
-    byTitles(SPORTS.map((s) => s.tours[0].f[0])).then((d) => { const m = {}; SPORTS.forEach((s) => { const p = d.players.find((x) => x.name.toLowerCase().startsWith(s.tours[0].f[0].split(' ')[0].toLowerCase())); if (p) m[s.id] = p; }); setCovers(m); }); }, []);
+function initials(name = '') {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+}
+
+function PlayerAvatar({ player, large = false }) {
+  return player?.image
+    ? <img className={large ? 'player-avatar player-avatar-large' : 'player-avatar'} src={player.image} alt={`${player.name} portrait`} loading="lazy" />
+    : <div className={large ? 'player-avatar player-avatar-large avatar-fallback' : 'player-avatar avatar-fallback'} aria-label={`${player?.name || 'Player'} initials`}>{initials(player?.name)}</div>;
+}
+
+export default function HomePage() {
+  const [view, setView] = useState('overview');
+  const [sportId, setSportId] = useState('soccer');
+  const [leagueIndex, setLeagueIndex] = useState(0);
+  const [sportPlayers, setSportPlayers] = useState([]);
+  const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [following, setFollowing] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [playerTab, setPlayerTab] = useState('overview');
+  const [sportsDbPlayer, setSportsDbPlayer] = useState(null);
+  const [summary, setSummary] = useState('');
+  const [summaryBusy, setSummaryBusy] = useState(false);
+  const [news, setNews] = useState([]);
+  const [notice, setNotice] = useState('');
+  const [showAllSports, setShowAllSports] = useState(false);
+
+  const currentSport = SPORTS.find((sport) => sport.id === sportId) || SPORTS[0];
+  const currentLeague = currentSport.leagues[leagueIndex] || currentSport.leagues[0];
+  const followedIds = new Set(following.map((player) => player.id));
+  const followedSports = useMemo(() => {
+    const ids = new Set(following.map((player) => player.sportId).filter(Boolean));
+    return SPORTS.filter((sport) => ids.has(sport.id));
+  }, [following]);
+
   useEffect(() => {
-    if (view !== 'sport') return;
-    setFeat(null); setNews(null);
-    byTitles(sp.tours[ti].f).then((d) => setFeat(d));
-    api('/api/news?q=' + encodeURIComponent(sp.tours[ti].n + ' ' + sp.n)).then((d) => setNews(d.items || []));
-  }, [view, sp, ti]);
-  useEffect(() => { const t = setTimeout(async () => { if (q.trim().length < 3) return setRes(null); setRes(await api('/api/players?q=' + encodeURIComponent(q))); }, 350); return () => clearTimeout(t); }, [q]);
+    try {
+      const saved = JSON.parse(localStorage.getItem('sidelyn-following') || '[]');
+      const migrated = saved.map((player) => ({ ...player, sportId: player.sportId || SPORTS.find((sport) => sport.leagues.some((league) => league.players.some((name) => name.toLowerCase() === String(player.name || '').toLowerCase())))?.id || null }));
+      setFollowing(migrated);
+      localStorage.setItem('sidelyn-following', JSON.stringify(migrated));
+    } catch { setFollowing([]); }
+  }, []);
 
-  const save = (l) => { setFol(l); try { localStorage.setItem('sl-fol', JSON.stringify(l)); } catch {} };
-  const isF = (p) => fol.some((x) => x.id === p.id);
-  const toggle = (p) => save(isF(p) ? fol.filter((x) => x.id !== p.id) : [...fol, p]);
-  const open = (p) => { setSel(p); setPtab('Profile'); setAi(''); setSdb(null); };
-  const goSport = (s) => { setSp(s); setTi(0); setTab('Overview'); setView('sport'); window.scrollTo(0, 0); };
-  const pickTab = async (t) => { setPtab(t); if (t === 'Scouting' && !sdb) { const d = await api('/api/search?q=' + encodeURIComponent(sel.name)); setSdb(d.players?.[0] || {}); } };
-  const summarize = async () => { setBusy(true); const r = await fetch('/api/summary', { method: 'POST', body: JSON.stringify({ player: sel, sdb }) }); setAi(await r.json()); setBusy(false); };
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      if (search.trim().length < 3) { setSearchResults([]); return; }
+      const data = await api(`/api/players?q=${encodeURIComponent(search.trim())}`);
+      setSearchResults((data.players || []).map((player) => ({ ...player, sportId: SPORTS.find((sport) => sport.leagues.some((league) => league.players.some((name) => name.toLowerCase() === player.name.toLowerCase())))?.id || null })));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const Card = ({ p }) => (<div className="card" onClick={() => open(p)}><Pic p={p} /><div><b>{p.name}</b><div className="mu">{p.desc}{isF(p) ? ' · Following' : ''}</div></div></div>);
-  const Grid = ({ d, empty }) => {
-    if (!d) return <div className="grid">{[1, 2, 3, 4].map((i) => <div key={i} className="sk" />)}</div>;
-    if (d.error) return <p className="err">Couldn’t reach the data source. Check your internet connection and refresh.</p>;
-    const l = d.players || d;
-    return l.length ? <div className="grid">{l.map((p) => <Card key={p.id} p={p} />)}</div> : <p className="mu">{empty}</p>;
-  };
-  const News = () => !news ? <p className="mu">Loading headlines…</p> : !news.length ? <p className="mu">No headlines available right now.</p> : (
-    <div className="news">{news.map((n, i) => (<a key={i} href={n.link} target="_blank" rel="noreferrer"><i style={{ background: `linear-gradient(135deg,${sp.c[0]},${sp.c[1]})`, opacity: 1 - (i % 3) * 0.12 }} /><div><small>{n.source} · {n.date.slice(0, 16)}</small><br /><b>{n.title}</b></div></a>))}</div>);
-  const row = (k, v) => v ? <tr key={k}><td>{k}</td><td>{v}</td></tr> : null;
-  const faces = (feat?.players || []).filter((p) => p.image).slice(0, 4);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setSportPlayers([]);
+      const data = await api(`/api/players?titles=${encodeURIComponent(currentLeague.players.join('|'))}`);
+      if (active) setSportPlayers((data.players || []).map((player) => ({ ...player, sportId: currentSport.id })));
+      if (view === 'explore') {
+        const headlines = await api(`/api/news?q=${encodeURIComponent(`${currentLeague.name} ${currentSport.name}`)}`);
+        if (active) setNews(headlines.items || []);
+      }
+    };
+    load();
+    return () => { active = false; };
+  }, [currentSport.id, currentLeague.name, view]);
 
-  return (<>
-    <nav><div className="in">
-      <b onClick={() => setView('home')}>Sidelyn</b>
-      <button className={'lk' + (view === 'home' ? ' on' : '')} onClick={() => setView('home')}>Discover</button>
-      <button className={'lk' + (view === 'fol' ? ' on' : '')} onClick={() => setView('fol')}>Following{fol.length ? ` (${fol.length})` : ''}</button>
-    </div></nav>
-    <main>
-      {view === 'home' && (<>
-        <h1>Every player.<br />One place.</h1>
-        <p className="mu">Follow athletes across every major sport, from established stars to rising names.</p>
-        <input placeholder="Search any athlete" value={q} onChange={(e) => setQ(e.target.value)} />
-        {q.trim().length >= 3 && (<><h2>Results</h2><Grid d={res} empty="No athletes found." /></>)}
-        <h2>Your following</h2><Grid d={fol} empty="Open a sport or search an athlete, then tap Follow." />
-        <h2>Browse sports</h2>
-        <div className="sports">{SPORTS.map((s) => <div key={s.id} className="sc" style={{ backgroundImage: covers[s.id]?.image ? `url(${covers[s.id].image}),linear-gradient(145deg,${s.c[0]},${s.c[1]})` : `linear-gradient(145deg,${s.c[0]},${s.c[1]})` }} onClick={() => goSport(s)}><span>{s.n}</span><small>{s.tours.map((t) => t.n).slice(0, 2).join(' · ')}</small></div>)}</div>
-      </>)}
-      {view === 'fol' && (<><h1 style={{ fontSize: 44 }}>Following</h1><Grid d={fol} empty="You’re not following anyone yet." /></>)}
-      {view === 'sport' && (<>
-        <div className="hero" style={{ background: `linear-gradient(135deg,${sp.c[0]},${sp.c[1]})` }}><div><h1>{sp.n}</h1><p>{sp.tours[ti].n}</p></div><div className="ph">{faces.map((p) => <img key={p.id} src={p.image} alt="" />)}</div></div>
-        <div className="seg">{sp.tours.map((t, i) => <button key={t.n} className={i === ti ? 'on' : ''} onClick={() => setTi(i)}>{t.n}</button>)}</div>
-        <div className="seg">{['Overview', 'Players', 'News'].map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
-        {tab !== 'News' && (<><h2>{tab === 'Players' ? 'All players' : 'Featured players'}</h2><Grid d={feat} empty="No players found for this tour." /></>)}
-        {tab !== 'Players' && (<><h2>Latest news</h2><News /></>)}
-      </>)}
-      {sel && (<div className="ov" onClick={() => setSel(null)}><div className="md" onClick={(e) => e.stopPropagation()}>
-        {sel.image && <img src={sel.image} alt={sel.name} style={{ objectPosition: 'top' }} />}
-        <h2 style={{ margin: '16px 0 4px' }}>{sel.name}</h2>
-        <p className="mu" style={{ margin: 0 }}>{sel.desc}</p>
-        <button className={'btn' + (isF(sel) ? ' o' : '')} style={{ margin: '14px 0' }} onClick={() => toggle(sel)}>{isF(sel) ? 'Following ✓' : 'Follow'}</button>
-        <div><div className="seg" style={{ marginTop: 0 }}>{['Profile', 'Scouting', 'AI summary'].map((t) => <button key={t} className={t === ptab ? 'on' : ''} onClick={() => pickTab(t)}>{t}</button>)}</div></div>
-        {ptab === 'Profile' && (<><p className="mu">{sel.extract || 'No biography available.'}</p><a href={sel.url} target="_blank" rel="noreferrer">Source: Wikipedia</a></>)}
-        {ptab === 'Scouting' && (!sdb ? <p className="mu">Loading…</p> : <><table><tbody>{row('Team', sdb.strTeam)}{row('Position', sdb.strPosition)}{row('Nationality', sdb.strNationality)}{row('Born', sdb.dateBorn)}{row('Height', sdb.strHeight)}{row('Weight', sdb.strWeight)}{row('Status', sdb.strStatus)}{row('Signed', sdb.dateSigned)}{row('Wage', sdb.strWage)}</tbody></table>{!Object.keys(sdb).length && <p className="mu">No additional data found for this player.</p>}<p className="mu">Performance statistics connect here through a stats provider.</p></>)}
-        {ptab === 'AI summary' && (<><button className="btn o" onClick={summarize}>{busy ? 'Working…' : 'Generate summary'}</button>{ai && <><p>{ai.summary}</p>{ai.basic && <p className="mu">Basic summary. Add an Anthropic API key for full AI summaries.</p>}</>}</>)}
-      </div></div>)}
-    </main></>);
+  useEffect(() => {
+    if (view !== 'overview') return;
+    let active = true;
+    api('/api/news?q=sports').then((data) => { if (active) setNews(data.items || []); });
+    return () => { active = false; };
+  }, [view]);
+
+  function navigate(nextView) {
+    setView(nextView);
+    setNotice('');
+    setSearch('');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function chooseSport(id) {
+    setSportId(id);
+    setLeagueIndex(0);
+    setView('explore');
+    setSearch('');
+    setNotice('');
+  }
+
+  function toggleFollow(player) {
+    const taggedPlayer = { ...player, sportId: player.sportId || null };
+    setFollowing((current) => {
+      const exists = current.some((item) => item.id === taggedPlayer.id);
+      const next = exists ? current.filter((item) => item.id !== taggedPlayer.id) : [...current, taggedPlayer];
+      try { localStorage.setItem('sidelyn-following', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }
+
+  async function openPlayer(player) {
+    setSelected(player);
+    setPlayerTab('overview');
+    setSportsDbPlayer(null);
+    setSummary('');
+    const result = await api(`/api/search?q=${encodeURIComponent(player.name)}`);
+    setSportsDbPlayer(result.players?.[0] || null);
+  }
+
+  async function generateSummary() {
+    if (!selected) return;
+    setSummaryBusy(true);
+    const result = await api('/api/summary', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ player: selected, sdb: sportsDbPlayer }),
+    });
+    setSummary(result.summary || 'There is not enough source information to create a summary.');
+    setSummaryBusy(false);
+  }
+
+  const displayedPlayers = view === 'following' ? following : sportPlayers;
+  const featuredSports = SPORTS.slice(0, 5);
+  const additionalSports = SPORTS.slice(5);
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <button className="brand" onClick={() => navigate('overview')} aria-label="Sidelyn home"><span className="brand-mark">S</span><span>sidelyn</span></button>
+        <div className="sidebar-label">YOUR SPACE</div>
+        <nav className="primary-nav" aria-label="Main navigation">
+          <button className={view === 'overview' ? 'nav-item active' : 'nav-item'} onClick={() => navigate('overview')}><span>⌂</span>Overview</button>
+          <button className={view === 'explore' ? 'nav-item active' : 'nav-item'} onClick={() => navigate('explore')}><span>⌕</span>Explore</button>
+          <button className={view === 'following' ? 'nav-item active' : 'nav-item'} onClick={() => navigate('following')}><span>♡</span>Following <span className="nav-count">{following.length}</span></button>
+        </nav>
+        <div className="sidebar-label sports-label">FOLLOWED SPORTS</div>
+        <nav className="sport-nav" aria-label="Your followed sports">
+          {followedSports.length ? followedSports.map((sport) => <button key={sport.id} className={view === 'explore' && sport.id === sportId ? 'sport-nav-item selected' : 'sport-nav-item'} onClick={() => chooseSport(sport.id)}><span className={`sport-dot dot-${sport.id}`} />{sport.name}</button>) : <p className="no-followed-sports">Sports you follow will appear here when you follow an athlete.</p>}
+        </nav>
+        <div className="sidebar-bottom"><div className="plan-card"><span className="plan-kicker">SIDELYN FREE</span><strong>Follow the players you care about.</strong><p>Your personal sports world starts here.</p><button onClick={() => setNotice('Pro accounts are planned. No payment is collected in this preview.')}>Explore plans <span>→</span></button></div><div className="sidebar-foot">A clearer view of sport.</div></div>
+      </aside>
+
+      <div className="main-column">
+        <header className="topbar">
+          <div className="breadcrumb"><span>Sidelyn</span><span className="crumb-separator">/</span><strong>{view === 'overview' ? 'Home' : view === 'following' ? 'Following' : 'Explore'}</strong></div>
+          <div className="global-search"><span aria-hidden="true">⌕</span><input aria-label="Search athletes" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search athletes, teams and competitions" />{search && <button onClick={() => setSearch('')} aria-label="Clear search">×</button>}</div>
+          <div className="account-chip"><span className="account-avatar">G</span><span>Guest</span></div>
+        </header>
+
+        <main className="page-content">
+          {notice && <div className="notice" role="status">{notice}</div>}
+          {search.trim().length >= 3 ? <section className="page-section"><div className="eyebrow">SEARCH SIDELYN</div><h1>Find an athlete</h1><p className="page-lead">Search results from the connected player information source.</p><PlayerGrid players={searchResults} following={followedIds} onOpen={openPlayer} onFollow={toggleFollow} empty="No matching athletes found. Try another name." /></section> : null}
+
+          {!search.trim() && view === 'overview' && <>
+            <section className="home-intro">
+              <div className="eyebrow">WELCOME TO SIDELYN</div>
+              <h1>See the game<br /><span>differently.</span></h1>
+              <p>Discover the athletes, stories and numbers behind the sports you love.</p>
+            </section>
+
+            <section className="home-sports" aria-labelledby="sports-heading">
+              <div className="section-heading"><div><div className="eyebrow">FIND YOUR GAME</div><h2 id="sports-heading">What are you into?</h2></div><span className="section-aside">Explore athletes across the world of sport</span></div>
+              <div className="home-sport-grid">{featuredSports.map((sport, index) => <button key={sport.id} className={`home-sport-card home-sport-${sport.id}`} onClick={() => chooseSport(sport.id)} style={{ '--sport-image': `url("${sport.image}")` }}><span className="home-sport-number">0{index + 1}</span><span className="home-sport-bottom"><strong>{sport.name}</strong><small>{sport.short}</small></span><span className="home-sport-arrow">↗</span></button>)}</div>
+              <div className="all-sports-row"><button className="all-sports-button" onClick={() => setShowAllSports((value) => !value)} aria-expanded={showAllSports}>{showAllSports ? 'Show featured sports' : 'Explore all sports'} <span>{showAllSports ? '↑' : '→'}</span></button><span>More sports, more stories, more to discover.</span></div>
+              {showAllSports && <div className="additional-sports">{additionalSports.map((sport) => <button key={sport.id} className="additional-sport" onClick={() => chooseSport(sport.id)}><span className={`sport-dot dot-${sport.id}`} /><strong>{sport.name}</strong><span>Explore <b>↗</b></span></button>)}</div>}
+            </section>
+
+            <section className="home-about">
+              <div className="home-about-copy"><div className="eyebrow">A NEW WAY TO FOLLOW SPORT</div><h2>More than scores.<br /><span>A better perspective.</span></h2><p>Sidelyn brings athlete profiles, performance information and thoughtful analysis together in one place. Whether you follow one team or five different sports, it helps you get closer to the details that make the game interesting.</p><button className="text-button" onClick={() => navigate('explore')}>Start exploring <span>→</span></button></div>
+              <div className="about-points"><div><span>01</span><strong>Discover</strong><p>Find athletes and competitions across the sports you follow.</p></div><div><span>02</span><strong>Understand</strong><p>Make sense of player information with clear context.</p></div><div><span>03</span><strong>Keep up</strong><p>Build your own list of athletes worth watching.</p></div></div>
+            </section>
+
+            <section className="home-news"><div className="section-heading"><div><div className="eyebrow">AROUND THE SPORTING WORLD</div><h2>Latest stories</h2></div><span className="section-aside">Headlines from external publishers</span></div>{news.length ? <div className="home-news-grid">{news.slice(0, 3).map((item, index) => <a className="home-news-card" key={`${item.link}-${index}`} href={item.link} target="_blank" rel="noreferrer"><div className={`home-news-image news-image-${index % 3}`} style={item.image ? { backgroundImage: `linear-gradient(180deg,rgba(10,22,14,.2),rgba(10,22,14,.04)), url("${item.image}")` } : undefined}><span>SPORTS NEWS</span></div><div className="home-news-copy"><small>{item.source || 'News source'}{item.date ? ` · ${new Date(item.date).toLocaleDateString()}` : ''}</small><strong>{item.title}</strong><span>Read story ↗</span></div></a>)}</div> : <div className="news-empty">Sports headlines will appear here when the news feed is available.</div>}</section>
+          </>}
+
+          {!search.trim() && view === 'explore' && <section className="page-section"><div className="eyebrow">THE PLAYER DIRECTORY</div><h1>Explore <span>sports.</span></h1><p className="page-lead">Choose a sport and competition to discover athletes. Coverage varies by sport and data provider.</p><div className="sport-filter-row">{SPORTS.map((sport) => <button key={sport.id} className={sport.id === sportId ? 'filter-chip active' : 'filter-chip'} onClick={() => chooseSport(sport.id)}>{sport.name}</button>)}</div><div className="competition-row"><label htmlFor="league-select">Competition</label><select id="league-select" value={leagueIndex} onChange={(event) => setLeagueIndex(Number(event.target.value))}>{currentSport.leagues.map((league, index) => <option value={index} key={league.name}>{league.name}</option>)}</select></div><div className="section-heading results-heading"><div><div className="eyebrow">{currentSport.name.toUpperCase()} · {currentLeague.name.toUpperCase()}</div><h2>Athletes</h2></div><span className="result-note">{sportPlayers.length ? `${sportPlayers.length} results` : 'Loading athletes…'}</span></div><PlayerGrid players={displayedPlayers} following={followedIds} onOpen={openPlayer} onFollow={toggleFollow} empty="No player information was returned for this competition." />{news.length > 0 && <div className="news-block"><div className="section-heading"><div><div className="eyebrow">LATEST HEADLINES</div><h2>News and stories</h2></div></div><div className="news-list">{news.slice(0, 5).map((item, index) => <a key={`${item.link}-${index}`} href={item.link} target="_blank" rel="noreferrer"><span className="news-number">0{index + 1}</span><span className="news-title">{item.title}</span><span className="news-source">{item.source || 'News source'} ↗</span></a>)}</div></div>}</section>}
+
+          {!search.trim() && view === 'following' && <section className="page-section"><div className="eyebrow">YOUR PERSONAL PLAYER LIST</div><h1>Following<span>.</span></h1><p className="page-lead">A simple place to keep the athletes you want to check in on.</p>{following.length ? <PlayerGrid players={following} following={followedIds} onOpen={openPlayer} onFollow={toggleFollow} /> : <div className="empty-panel"><div className="empty-icon">♡</div><div><strong>You’re not following anyone yet</strong><p>Explore a sport, open an athlete profile and select Follow to add them here.</p></div><button className="button button-secondary" onClick={() => navigate('explore')}>Explore athletes</button></div>}</section>}
+
+          <footer className="page-footer"><span>SIDELYN</span><span>Player information and images are supplied by external sources. Statistics are shown only when a verified sports statistics provider is connected.</span></footer>
+        </main>
+      </div>
+
+      {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-name"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Close player profile">×</button><div className="profile-top"><PlayerAvatar player={selected} large /><div className="profile-heading"><div className="eyebrow">ATHLETE PROFILE</div><h2 id="player-name">{selected.name}</h2><p>{selected.desc || 'Player information from Wikipedia'}</p><button className={followedIds.has(selected.id) ? 'button button-secondary' : 'button button-primary'} onClick={() => toggleFollow(selected)}>{followedIds.has(selected.id) ? 'Following ✓' : '＋ Follow athlete'}</button></div></div><div className="profile-tabs"><button className={playerTab === 'overview' ? 'selected' : ''} onClick={() => setPlayerTab('overview')}>Overview</button><button className={playerTab === 'details' ? 'selected' : ''} onClick={() => setPlayerTab('details')}>Player details</button><button className={playerTab === 'analysis' ? 'selected' : ''} onClick={() => setPlayerTab('analysis')}>AI overview</button></div>{playerTab === 'overview' && <div className="profile-content"><h3>About {selected.name}</h3><p>{selected.extract || 'A biography is not available from the current source.'}</p>{selected.url && <a className="source-link" href={selected.url} target="_blank" rel="noreferrer">Read source biography ↗</a>}<div className="data-note">Performance statistics are not connected for this athlete yet. We’ll show them here once a verified sports statistics provider is integrated.</div></div>}{playerTab === 'details' && <div className="profile-content">{sportsDbPlayer ? <><h3>Available player details</h3><dl className="detail-list">{[['Team', sportsDbPlayer.strTeam], ['Position', sportsDbPlayer.strPosition], ['Nationality', sportsDbPlayer.strNationality], ['Date of birth', sportsDbPlayer.dateBorn], ['Height', sportsDbPlayer.strHeight], ['Weight', sportsDbPlayer.strWeight]].filter((entry) => entry[1]).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></> : <p>No additional player details were returned by TheSportsDB. This does not mean the athlete has no recorded information.</p>}</div>}{playerTab === 'analysis' && <div className="profile-content"><div className="analysis-label">BIOGRAPHY-BASED PREVIEW</div><h3>AI player overview</h3><p>This preview uses available biographical information only. It does not evaluate form, skill or performance statistics.</p><button className="button button-primary" onClick={generateSummary} disabled={summaryBusy}>{summaryBusy ? 'Preparing overview…' : 'Generate overview'}</button>{summary && <div className="generated-summary">{summary}</div>}</div>}</section></div>}
+    </div>
+  );
+}
+
+function PlayerGrid({ players, following, onOpen, onFollow, empty }) {
+  if (!players || players.length === 0) return <div className="empty-results">{empty}</div>;
+  return <div className="player-grid">{players.map((player) => <article className="player-card" key={player.id}><button className="player-card-main" onClick={() => onOpen(player)}><PlayerAvatar player={player} /><span className="player-card-copy"><strong>{player.name}</strong><small>{player.desc || 'Player profile'}</small></span><span className="player-arrow">↗</span></button><div className="player-card-footer"><span>ATHLETE</span><button className={following.has(player.id) ? 'follow-control following' : 'follow-control'} onClick={() => onFollow(player)}>{following.has(player.id) ? 'Following ✓' : '+ Follow'}</button></div></article>)}</div>;
 }
