@@ -22,6 +22,7 @@ The old, separate Vite/React implementation has been removed. The project now ha
 
 ## Data accuracy and limitations
 
+- Homepage sport-card photos are from Unsplash and used under its [license](https://unsplash.com/license), which permits free commercial use without requiring attribution. They are licensed, not public domain; review the license restrictions before launch.
 - Wikipedia is used for player biographies and thumbnail images, not performance statistics.
 - TheSportsDB currently supplies additional player details where available. It is not treated as a verified hockey or golf performance-statistics provider. Its shared key is for development; current terms require a paid subscription for app-store publishing, and artwork rights must be checked image by image.
 - The AI overview is explicitly labelled as biography-based until verified performance data is connected.
