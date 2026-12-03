@@ -1,34 +1,16 @@
-# Fieldnotes — sports intelligence platform
+# Sidelyn
+Player tracking starter: real player data and photos via TheSportsDB, AI summaries via the Anthropic API.
 
-A multi-sport athlete discovery, tracking and scouting experience. The working title is provisional and will be validated before launch.
+## Run it
+1. Install Node.js (nodejs.org) and VS Code.
+2. In this folder: `npm install`
+3. Copy `.env.example` to `.env.local` (works as is for search; add an Anthropic key for AI summaries).
+4. `npm run dev` then open http://localhost:3000
 
-## Stack
-- React 18 + Vite
-- React Router
-- Lucide icons
-- Responsive CSS design system
+## Put it on GitHub and host it free
+`git init && git add . && git commit -m "start"`, push to your repo, then import it at vercel.com and add the same env vars.
 
-## Run locally
-
-```bash
-npm install
-npm run dev
-```
-
-## Current prototype
-- Overview dashboard with athlete discovery, sports navigation, stories and event calendar
-- Sport hubs for golf, ice hockey, basketball, football, tennis and motorsport
-- Global athlete search with suggestions and filtered results
-- Athlete profiles with overview and scouting tabs
-- Following watchlist (currently in-memory demo state)
-- Scouting desk with sport filter and player selector
-
-## Data integrity
-The current dataset is illustrative prototype content. It is not a live feed and should not be used for betting, recruitment or performance decisions. The production architecture should add provider adapters, source attribution, freshness timestamps, sport-specific metric definitions and licensing checks before publishing live data. AI-generated summaries should cite the underlying verified sources and clearly distinguish facts from interpretation.
-
-## Next milestones
-1. Persist user accounts and watchlists in a backend.
-2. Add licensed sports-data provider adapters and competition/event schedules.
-3. Add source-linked athlete histories and sport-specific performance models.
-4. Add AI research workflows for lesser-known athletes with source citations and human review.
-5. Validate product name, domain and trademark availability before launch.
+## Notes
+- TheSportsDB's free key "3" is for testing; get your own key before launch and read its terms for image use.
+- Never put API keys in front-end code. They are only read in `app/api/*`.
+- Next steps: sport and tour pages, news (RSS/API), advanced stats from a provider like API-Sports or Sportmonks, and a database to cache lookups.
