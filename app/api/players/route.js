@@ -3,9 +3,9 @@ const UA = { 'User-Agent': 'Sidelyn/0.1 (investor prototype)' };
 const BASE = 'https://en.wikipedia.org/w/api.php?format=json&action=query&prop=pageimages|extracts|description&piprop=thumbnail&pithumbsize=700&exintro=1&explaintext=1&exchars=1200&exlimit=max';
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
-  const titles = sp.get('titles'), q = sp.get('q');
-  const url = titles ? `${BASE}&redirects=1&titles=${encodeURIComponent(titles)}` : q ? `${BASE}&generator=search&gsrlimit=10&gsrsearch=${encodeURIComponent(q)}` : null;
-  if (!url) return Response.json({ players: [] });
+  const titles = sp.get('titles');
+  if (!titles) return Response.json({ players: [] });
+  const url = `${BASE}&redirects=1&titles=${encodeURIComponent(titles)}`;
   try {
     const r = await fetch(url, { headers: UA, next: { revalidate: 86400 } });
     const d = await r.json();
